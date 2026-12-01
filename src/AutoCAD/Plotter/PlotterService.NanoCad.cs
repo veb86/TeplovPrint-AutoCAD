@@ -1,5 +1,6 @@
 #if NANOCAD
 using System;
+using System.IO;
 using System.Linq;
 using HostMgd.ApplicationServices;
 using Teigha.DatabaseServices;
@@ -29,16 +30,17 @@ public static partial class PlotterService
         var snapshot = NanoCadComPlot.CaptureLayout(comDocument, setup.LayoutName);
         try
         {
-            NanoCadComPlot.ApplyPageSetup(comDocument, setup);
+            var isPdfOutput = string.Equals(Path.GetExtension(job.OutputPath), ".pdf", StringComparison.OrdinalIgnoreCase);
+            NanoCadComPlot.ApplyPageSetup(comDocument, setup, suppressPdfViewer: isPdfOutput);
             PrepareOutputFile(job.OutputPath);
             NanoCadComPlot.PlotToFile(comDocument, deviceName, job.OutputPath);
+            WaitForPlotIdle();
         }
         finally
         {
             snapshot.Restore();
         }
 
-        WaitForPlotIdle();
         if (!NanoCadPlotOutput.TryMoveToRequestedPath(job.OutputPath))
         {
             PrintSessionLog.Write("WARN", "Файл печати не найден после Plot.PlotToFile: " + job.OutputPath);

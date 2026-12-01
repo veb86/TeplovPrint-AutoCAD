@@ -83,11 +83,11 @@ internal static class NanoCadComPlot
                 $"Активный лист nanoCAD «{activeName}» не совпадает с листом задания «{expectedLayoutName}». Печать остановлена, чтобы не вывести неверную область.");
         }
 
-        return NanoCadComLayoutSnapshot.Capture(layout);
+        return NanoCadComLayoutSnapshot.Capture((object)layout, (object)PlotObject(comDocument));
     }
 
     /// <summary>Writes the page setup of the job to the active layout.</summary>
-    public static void ApplyPageSetup(object comDocument, NanoCadComPageSetup setup)
+    public static void ApplyPageSetup(object comDocument, NanoCadComPageSetup setup, bool suppressPdfViewer = false)
     {
         PrintSessionLog.Info("Параметры листа nanoCAD (COM): " + setup);
         dynamic layout = ActiveLayout(comDocument);
@@ -96,6 +96,17 @@ internal static class NanoCadComPlot
         PlotStepException.Run("ActiveLayout.RefreshPlotDeviceInfo()", () => layout.RefreshPlotDeviceInfo());
         PlotStepException.Run($"ActiveLayout.CanonicalMediaName = {setup.MediaName}", () => layout.CanonicalMediaName = setup.MediaName);
         PlotStepException.Run($"ActiveLayout.PaperUnits = {setup.PaperUnits}", () => layout.PaperUnits = setup.PaperUnits);
+
+        // nanoCAD retains the saved window if PlotAreas is nonempty when SetWindowToPlot runs.
+        dynamic plot = PlotObject(comDocument);
+        dynamic customSettings = ReadCustomPlotSettings((object)plot, (object)layout);
+        PlotStepException.Run("CustomPlotSettings.PlotAreas.Clear()", () => customSettings.PlotAreas.Clear());
+        if (suppressPdfViewer)
+        {
+            PlotStepException.Run("CustomPlotSettings.RunPDFApp = False", () => customSettings.RunPDFApp = false);
+        }
+
+        PlotStepException.Run("Запись Plot.CustomPlotSettings[ActiveLayout]", () => plot.CustomPlotSettings[layout] = customSettings);
 
         var lowerLeft = new[] { setup.WindowMinX, setup.WindowMinY };
         var upperRight = new[] { setup.WindowMaxX, setup.WindowMaxY };
@@ -176,6 +187,13 @@ internal static class NanoCadComPlot
         return plot ?? throw new InvalidOperationException("nanoCAD не вернул объект печати документа (AcadDocument.Plot).");
     }
 
+    internal static object ReadCustomPlotSettings(dynamic plot, dynamic layout)
+    {
+        object? settings = null;
+        NanoCadComTypeLibrary.Run("Plot.CustomPlotSettings[ActiveLayout]", () => settings = plot.CustomPlotSettings[layout]);
+        return settings ?? throw new InvalidOperationException("nanoCAD не вернул расширенные параметры печати активного листа.");
+    }
+
     internal static void TrySet(string step, Action action)
     {
         try
@@ -208,16 +226,20 @@ internal sealed class NanoCadComLayoutSnapshot
     };
 
     private readonly object _layout;
+    private readonly object _plot;
+    private readonly object _customSettings;
     private readonly List<(int Index, object Value)> _values = new();
 
-    private NanoCadComLayoutSnapshot(object layout)
+    private NanoCadComLayoutSnapshot(object layout, object plot)
     {
         _layout = layout;
+        _plot = plot;
+        _customSettings = NanoCadComPlot.ReadCustomPlotSettings(plot, layout);
     }
 
-    public static NanoCadComLayoutSnapshot Capture(object layout)
+    public static NanoCadComLayoutSnapshot Capture(object layout, object plot)
     {
-        var snapshot = new NanoCadComLayoutSnapshot(layout);
+        var snapshot = new NanoCadComLayoutSnapshot(layout, plot);
         var text = new List<string>();
         for (var i = 0; i < Properties.Length; i++)
         {
@@ -250,6 +272,13 @@ internal sealed class NanoCadComLayoutSnapshot
                 $"Восстановление ActiveLayout.{property.Name} = {Convert.ToString(value, CultureInfo.InvariantCulture)}",
                 () => property.Set(_layout, value));
         }
+
+        dynamic plot = _plot;
+        dynamic layout = _layout;
+        dynamic customSettings = _customSettings;
+        NanoCadComPlot.TrySet(
+            "Восстановление Plot.CustomPlotSettings[ActiveLayout]",
+            () => plot.CustomPlotSettings[layout] = customSettings);
     }
 }
 #endif

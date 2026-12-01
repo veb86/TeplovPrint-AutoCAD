@@ -2574,7 +2574,7 @@ public sealed partial class BatchPlotForm : Window
             {
                 OpenOutputDirectoryAfterPrint();
             }
-            else if (mergePdf && mergedSuccessfully && _settings.OpenMergedPdfAfterMerge)
+            else if (mergePdf && mergedSuccessfully && _settings.ShouldOpenMergedPdfAfterMerge)
             {
                 OpenMergedPdfFiles(mergedOutputPaths);
             }

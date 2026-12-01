@@ -1998,7 +1998,7 @@ public sealed partial class RectangleBatchPlotForm : Window
                 }
             }
 
-            if (mergePdf && _settings.OpenMergedPdfAfterMerge)
+            if (mergePdf && _settings.ShouldOpenMergedPdfAfterMerge)
             {
                 OpenMergedPdfFiles(mergedOutputPaths);
             }

@@ -1161,6 +1161,9 @@ public sealed partial class SettingsForm : Window
         _keepIndividualPdfsWhenMerging.IsChecked = settings.KeepIndividualPdfsWhenMerging;
         _openOutputDirectoryAfterBatchPrint.IsChecked = settings.OpenOutputDirectoryAfterBatchPrint;
         _openMergedPdfAfterMerge.IsChecked = settings.OpenMergedPdfAfterMerge;
+        _openMergedPdfAfterMerge.Visibility = AppSettings.SupportsOpeningMergedPdf
+            ? System.Windows.Visibility.Visible
+            : System.Windows.Visibility.Collapsed;
         _generatePrintLog.IsChecked = settings.GeneratePrintLog;
         _convertTextToGeometryWhenPlotting.IsChecked = settings.ConvertTextToGeometryWhenPlotting;
         _rasterExportDpi.Value = RasterExportSettings.NormalizeDpi(settings.RasterExportDpi);

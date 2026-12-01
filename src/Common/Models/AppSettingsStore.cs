@@ -86,6 +86,13 @@ public sealed class AppSettings
 
     public bool OpenMergedPdfAfterMerge { get; set; } = true;
 
+#if NANOCAD
+    internal static bool SupportsOpeningMergedPdf => false;
+#else
+    internal static bool SupportsOpeningMergedPdf => true;
+#endif
+    internal bool ShouldOpenMergedPdfAfterMerge => SupportsOpeningMergedPdf && OpenMergedPdfAfterMerge;
+
     public bool KeepIndividualPdfsWhenMerging { get; set; }
 
     /// <summary>
