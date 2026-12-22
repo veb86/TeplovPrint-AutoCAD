@@ -34,6 +34,10 @@
                 <TextBlock Text="Вячеслав Теплов"/>
             </StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="Адаптация под NanoCAD:" Foreground="DimGray" Width="180"/>
+                <TextBlock Text="Владимир Бобров"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <TextBlock Text="На основе open-source проекта:" Foreground="DimGray" Width="180"/>
                 <TextBlock Text="batchPrintZWCAD"/>
             </StackPanel>

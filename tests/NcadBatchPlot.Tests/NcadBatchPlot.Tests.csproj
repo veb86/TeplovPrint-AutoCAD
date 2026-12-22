@@ -1,6 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net9.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);NANOCAD</DefineConstants>
     <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
@@ -21,6 +22,7 @@
 
   <ItemGroup>
     <!-- Builds bin-nanocad24\NcadBatchPlot.dll first; the tests load it the same way nanoCAD NETLOAD does. -->
+    <Compile Include="..\..\src\Common\Services\Scanning\SelectionMousePolicy.cs" Link="SelectionMousePolicy.cs" />
     <ProjectReference Include="..\..\src\NcadBatchPlot\NcadBatchPlot.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" />
   </ItemGroup>
 

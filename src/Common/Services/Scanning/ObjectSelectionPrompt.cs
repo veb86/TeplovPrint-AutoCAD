@@ -73,15 +73,16 @@ internal static class ObjectSelectionPrompt
                     ? editor.GetSelection(options, filter)
                     : editor.GetSelection(options);
             }
-            catch
+            catch (Exception ex)
             {
-
+                System.Diagnostics.Debug.WriteLine(ex);
             }
             finally
             {
                 Application.RemoveMessageFilter(interceptor);
             }
 
+            System.Diagnostics.Debug.WriteLine($"GetSelection status={selection?.Status}, picked={interceptor.PickActivity}, injected={interceptor.ConfirmRequested}");
             if (menu.ChosenScope is { } scope)
             {
                 return new ObjectScopeSelectionResult { Scope = scope };
@@ -161,7 +162,7 @@ internal static class ObjectSelectionPrompt
                 case WM_LBUTTONDOWN:
                     PickActivity = true;
                     return false;
-                case WM_RBUTTONDOWN:
+                case WM_RBUTTONDOWN when SelectionMousePolicy.InterceptRightClick(PickActivity):
                     _rButtonDown = true;
                     return true;
                 case WM_RBUTTONUP when _rButtonDown:

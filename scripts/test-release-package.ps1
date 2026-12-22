@@ -72,12 +72,15 @@ Assert-Entries -ArchiveName "Teplov-Print-manual-install-v$Version.zip" -Require
     'uninstall.cmd',
     'LICENSE',
     "$bundle/PackageContents.xml",
+    "$bundle/Contents/AutoCAD2015-2024/TeplovPrint.cuix",
     "$bundle/Contents/AutoCAD2015-2024/AcadBatchPlot.dll",
     "$bundle/Contents/AutoCAD2015-2024/Newtonsoft.Json.dll",
     "$bundle/Contents/AutoCAD2015-2024/PianNoCN.dll",
     "$bundle/Contents/AutoCAD2015-2024/pdfium.dll",
     "$bundle/Contents/AutoCAD2015-2024/Plotters/PIA3/LA_pdf.pc3",
+    "$bundle/Contents/AutoCAD2025-2027/TeplovPrint.cuix",
     "$bundle/Contents/AutoCAD2025-2027/AcadBatchPlot.Core.dll",
+    "$nanoCad/TeplovPrint.cuix",
     "$nanoCad/NcadBatchPlot.dll",
     "$nanoCad/Newtonsoft.Json.dll",
     "$nanoCad/PianNoCN.dll",
@@ -86,12 +89,14 @@ Assert-Entries -ArchiveName "Teplov-Print-manual-install-v$Version.zip" -Require
 )
 
 Assert-Entries -ArchiveName "Teplov-Print-nanoCAD24-v$Version.zip" -Required @(
+    "TeplovPrint.cuix",
     'NcadBatchPlot.dll',
     'PianNoCN.dll',
     'pdfium.dll'
 )
 
 Assert-Entries -ArchiveName "Teplov-Print-AutoCAD2015-2024-v$Version.zip" -Required @(
+    "TeplovPrint.cuix",
     'AcadBatchPlot.dll',
     'PianNoCN.dll'
 )
